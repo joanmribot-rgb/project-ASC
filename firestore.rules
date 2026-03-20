@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Legacy path, no longer used. Access is denied.
+    match /users/{userId}/{path=**} {
+      allow read, write: if false;
+    }
+
+    // Shared data, accessible by any authenticated user.
+    match /years/{yearId} {
+      // Allow reading the list of years and getting/writing individual year documents.
+      allow read, write: if request.auth != null;
+
+      // Allow access to all subcollections of a year document (e.g., patients).
+      match /{document=**} {
+        allow read, write: if request.auth != null;
+      }
+    }
+  }
+}
